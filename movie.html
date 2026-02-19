@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie App - Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #1a1a1a;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .logo {
+            color: #e50914;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #e50914;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #e50914;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #f40612;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #333;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-box {
+            background: #1a1a1a;
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        .auth-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .auth-box .btn {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #a0a0a0;
+        }
+
+        .auth-footer a {
+            color: #e50914;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .error-message {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* Home Page */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .filter-select {
+            padding: 0.75rem;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        /* Movie Grid */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .movie-card {
+            background: #242424;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border: 1px solid #333;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .movie-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 1rem;
+        }
+
+        .movie-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #a0a0a0;
+            font-size: 0.85rem;
+        }
+
+        .movie-rating {
+            color: #f59e0b;
+        }
+
+        /* Movie Detail */
+        .movie-detail {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 3rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .movie-detail-poster {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .movie-detail-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .movie-detail-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #a0a0a0;
+        }
+
+        .movie-detail-description {
+            color: #a0a0a0;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        /* Admin Panel */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        .admin-table th {
+            background: #242424;
+            color: #a0a0a0;
+        }
+
+        .admin-table img {
+            width: 50px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btns .btn {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid #333;
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* Page visibility */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .movie-detail {
+                grid-template-columns: 1fr;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar" style="display: none;">
+        <div class="logo">MovieApp</div>
+        <div class="nav-links">
+            <a onclick="showPage('home')">Home</a>
+            <a onclick="showPage('admin')" id="admin-link" style="display: none;">Admin</a>
+            <span id="user-email"></span>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Login Page -->
+    <div class="page active" id="page-login">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Welcome Back</h2>
+                <div class="error-message" id="login-error"></div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+                <div class="auth-footer">
+                    Don't have an account? <a onclick="showPage('register')">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div class="page" id="page-register">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Create Account</h2>
+                <div class="error-message" id="register-error"></div>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="register-password" placeholder="Create a password" required
+                            minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="register-confirm" placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                </form>
+                <div class="auth-footer">
+                    Already have an account? <a onclick="showPage('login')">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div class="page" id="page-home">
+        <div class="container">
+            <div class="filters">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search movies..." oninput="renderMovies()">
+                </div>
+                <select class="filter-select" id="genre-filter" onchange="renderMovies()">
+                    <option value="">All Genres</option>
+                    <option value="Action">Action</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Thriller">Thriller</option>
+                </select>
+            </div>
+            <div class="movie-grid" id="movie-grid"></div>
+        </div>
+    </div>
+
+    <!-- Movie Detail Page -->
+    <div class="page" id="page-detail">
+        <div class="container">
+            <button class="btn btn-secondary" onclick="showPage('home')">← Back</button>
+            <div class="movie-detail" id="movie-detail-content"></div>
+        </div>
+    </div>
+
+    <!-- Admin Page -->
+    <div class="page" id="page-admin">
+        <div class="container">
+            <div class="admin-header">
+                <h1>Movie Management</h1>
+                <button class="btn btn-primary" onclick="openModal()">+ Add Movie</button>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Poster</th>
+                        <th>Title</th>
+                        <th>Year</th>
+                        <th>Genre</th>
+                        <th>Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-movie-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Movie Modal -->
+    <div class="modal-overlay" id="movie-modal">
+        <div class="modal">
+            <h2 id="modal-title">Add Movie</h2>
+            <form id="movie-form">
+                <input type="hidden" id="movie-id">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="movie-title" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="movie-description" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="number" id="movie-year" min="1900" max="2099" required>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <select id="movie-genre" required>
+                        <option value="">Select Genre</option>
+                        <option value="Action">Action</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Thriller">Thriller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Rating (0-10)</label>
+                    <input type="number" id="movie-rating" min="0" max="10" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Poster URL</label>
+                    <input type="url" id="movie-poster" placeholder="https://example.com/poster.jpg" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // BACKEND API (Simulated with localStorage)
+        // ============================================
+        const Backend = {
+            // Users
+            getUsers() {
+                return JSON.parse(localStorage.getItem('users') || '[]');
+            },
+            saveUsers(users) {
+                localStorage.setItem('users', JSON.stringify(users));
+            },
+            createUser(email, password) {
+                const users = this.getUsers();
+                if (users.find(u => u.email === email)) {
+                    throw new Error('Email already registered');
+                }
+                const newUser = {
+                    id: Date.now().toString(),
+                    email,
+                    password: this.hashPassword(password),
+                    role: users.length === 0 ? 'admin' : 'user',
+                    created_at: new Date().toISOString()
+                };
+                users.push(newUser);
+                this.saveUsers(users);
+                return { id: newUser.id, email: newUser.email, role: newUser.role };
+            },
+            validateUser(email, password) {
+                const users = this.getUsers();
+                const user = users.find(u => u.email === email && u.password === this.hashPassword(password));
+                if (!user) throw new Error('Invalid credentials');
+                return { id: user.id, email: user.email, role: user.role };
+            },
+
+            // Movies
+            getMovies() {
+                return JSON.parse(localStorage.getItem('movies') || '[]');
+            },
+            saveMovies(movies) {
+                localStorage.setItem('movies', JSON.stringify(movies));
+            },
+            createMovie(movieData) {
+                const movies = this.getMovies();
+                const newMovie = {
+                    id: Date.now().toString(),
+                    ...movieData,
+                    created_at: new Date().toISOString()
+                };
+                movies.push(newMovie);
+                this.saveMovies(movies);
+                return newMovie;
+            },
+            updateMovie(id, movieData) {
+                const movies = this.getMovies();
+                const index = movies.findIndex(m => m.id === id);
+                if (index === -1) throw new Error('Movie not found');
+                movies[index] = { ...movies[index], ...movieData };
+                this.saveMovies(movies);
+                return movies[index];
+            },
+            deleteMovie(id) {
+                let movies = this.getMovies();
+                movies = movies.filter(m => m.id !== id);
+                this.saveMovies(movies);
+            },
+
+            // Utility
+            hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return hash.toString(16);
+            }
+        };
+
+        // ============================================
+        // FRONTEND STATE
+        // ============================================
+        let currentUser = null;
+        let editingMovieId = null;
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initSampleData();
+            checkAuth();
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('register-form').addEventListener('submit', handleRegister);
+            document.getElementById('movie-form').addEventListener('submit', handleMovieSubmit);
+        });
+
+        function initSampleData() {
+            if (!localStorage.getItem('movies')) {
+                const sampleMovies = [
+                    {
+                        id: '1',
+                        title: 'The Dark Knight',
+                        description: 'When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.',
+                        year: 2008,
+                        genre: 'Action',
+                        rating: 9.0,
+                        poster_url: 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_.jpg'
+                    },
+                    {
+                        id: '2',
+                        title: 'Inception',
+                        description: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
+                        year: 2010,
+                        genre: 'Sci-Fi',
+                        rating: 8.8,
+                        poster_url: 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_.jpg'
+                    },
+                    {
+                        id: '3',
+                        title: 'Pulp Fiction',
+                        description: 'The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.',
+                        year: 1994,
+                        genre: 'Drama',
+                        rating: 8.9,
+                        poster_url: 'https://m.media-amazon.com/images/M/MV5BNGNhMDIzZTUtNTBlZi00MTRlLWFjM2ItYzViMjE3YzI5MjljXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_.jpg'
+                    },
+                    {
+                        id: '4',
+                        title: 'The Matrix',
+                        description: 'A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.',
+                        year: 1999,
+                        genre: 'Sci-Fi',
+                        rating: 8.7,
+                        poster_url: 'https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_.jpg'
+                    }
+                ];
+                Backend.saveMovies(sampleMovies);
+            }
+        }
+
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const errorEl = document.getElementById('login-error');
+
+            try {
+                const user = Backend.validateUser(email, password);
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                errorEl.style.display = 'none';
+                showDashboard();
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+            const errorEl = document.getElementById('register-error');
+
+            if (password !== confirm) {
+                errorEl.textContent = 'Passwords do not match';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            try {
+                Backend.createUser(email, password);
+                errorEl.style.display = 'none';
+                alert('Account created! Please sign in.');
+                showPage('login');
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('navbar').style.display = 'none';
+            showPage('login');
+        }
+
+        function checkAuth() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('navbar').style.display = 'flex';
+            document.getElementById('user-email').textContent = currentUser.email;
+            if (currentUser.role === 'admin') {
+                document.getElementById('admin-link').style.display = 'inline';
+            }
+            showPage('home');
+            renderMovies();
+        }
+
+        // ============================================
+        // MOVIES
+        // ============================================
+        function renderMovies() {
+            const movies = Backend.getMovies();
+            const grid = document.getElementById('movie-grid');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const genre = document.getElementById('genre-filter').value;
+
+            const filtered = movies.filter(m => {
+                const matchSearch = m.title.toLowerCase().includes(search);
+                const matchGenre = !genre || m.genre === genre;
+                return matchSearch && matchGenre;
+            });
+
+            grid.innerHTML = filtered.map(movie => `
+                <div class="movie-card" onclick="showMovieDetail('${movie.id}')">
+                    <img src="${movie.poster_url}" alt="${movie.title}" class="movie-poster" onerror="this.src='https://via.placeholder.com/300x450?text=No+Poster'">
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-meta">
+                            <span>${movie.year}</span>
+                            <span class="movie-rating">★ ${movie.rating}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showMovieDetail(id) {
+            const movie = Backend.getMovies().find(m => m.id === id);
+            if (!movie) return;
+
+            document.getElementById('movie-detail-content').innerHTML = `
+                <img src="${movie.poster_url}" alt="${movie.title}" class="movie-detail-poster" onerror="this.src='https://via.placeholder.com/300x450?text=No+Poster'">
+                <div class="movie-detail-info">
+                    <h1>${movie.title}</h1>
+                    <div class="movie-detail-meta">
+                        <span>📅 ${movie.year}</span>
+                        <span>🎬 ${movie.genre}</span>
+                        <span class="movie-rating">★ ${movie.rating}/10</span>
+                    </div>
+                    <p class="movie-detail-description">${movie.description}</p>
+                </div>
+            `;
+            showPage('detail');
+        }
+
+        // ============================================
+        // ADMIN
+        // ============================================
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-movie-list');
+            tbody.innerHTML = Backend.getMovies().map(movie => `
+                <tr>
+                    <td><img src="${movie.poster_url}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/50x75?text=No+Poster'"></td>
+                    <td>${movie.title}</td>
+                    <td>${movie.year}</td>
+                    <td>${movie.genre}</td>
+                    <td>${movie.rating}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn btn-secondary" onclick="editMovie('${movie.id}')">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteMovie('${movie.id}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openModal(movieId = null) {
+            editingMovieId = movieId;
+            document.getElementById('modal-title').textContent = movieId ? 'Edit Movie' : 'Add Movie';
+            document.getElementById('movie-form').reset();
+
+            if (movieId) {
+                const movie = Backend.getMovies().find(m => m.id === movieId);
+                document.getElementById('movie-id').value = movie.id;
+                document.getElementById('movie-title').value = movie.title;
+                document.getElementById('movie-description').value = movie.description;
+                document.getElementById('movie-year').value = movie.year;
+                document.getElementById('movie-genre').value = movie.genre;
+                document.getElementById('movie-rating').value = movie.rating;
+                document.getElementById('movie-poster').value = movie.poster_url;
+            }
+
+            document.getElementById('movie-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('movie-modal').classList.remove('active');
+            editingMovieId = null;
+        }
+
+        function handleMovieSubmit(e) {
+            e.preventDefault();
+
+            const movieData = {
+                title: document.getElementById('movie-title').value,
+                description: document.getElementById('movie-description').value,
+                year: parseInt(document.getElementById('movie-year').value),
+                genre: document.getElementById('movie-genre').value,
+                rating: parseFloat(document.getElementById('movie-rating').value),
+                poster_url: document.getElementById('movie-poster').value
+            };
+
+            try {
+                if (editingMovieId) {
+                    Backend.updateMovie(editingMovieId, movieData);
+                } else {
+                    Backend.createMovie(movieData);
+                }
+                closeModal();
+                renderMovies();
+                renderAdminTable();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function editMovie(id) {
+            openModal(id);
+        }
+
+        function deleteMovie(id) {
+            if (!confirm('Are you sure you want to delete this movie?')) return;
+            Backend.deleteMovie(id);
+            renderMovies();
+            renderAdminTable();
+        }
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            if (pageName === 'admin') renderAdminTable();
+        }
+    </script>
+</body>
+
+</html>
